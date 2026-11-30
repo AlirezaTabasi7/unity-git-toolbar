@@ -1,7 +1,7 @@
 {
   "name": "com.alirezatabasi.git-toolbar",
   "displayName": "Git Toolbar",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "unity": "6000.3",
   "description": "Shows your git status in Unity's main toolbar, with common git actions on right-click. Requires WiseGit (devlocker.versioncontrol.wisegit).",
   "keywords": [

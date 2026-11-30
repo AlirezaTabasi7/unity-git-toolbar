@@ -8,7 +8,7 @@ Shows your git status in Unity's main toolbar, with common git actions on right-
 
 - Unity 6.3 or newer
 - git 2.35 or newer on `PATH`
-- [WiseGit](https://github.com/NibbleByte/UnityWiseGit), with a git client set in **Assets → Git → Git Preferences**
+- [WiseGit](https://github.com/NibbleByte/UnityWiseGit) 1.0.8 or newer (older versions never report Git LFS locks), with a git client set in **Assets → Git → Git Preferences**
 
 ## Installation
 
@@ -69,7 +69,6 @@ The icon shows the most urgent state:
 
 - **WiseGit's Pull, Push, Fetch and Merge freeze Unity** until the git client closes. This is intentional: it stops Unity from importing while files change.
 - **No tooltip while the game runs.** Unity hides all toolbar tooltips in Play mode, its own buttons' too. Pause to see the status details and the color key.
-- **LFS locks don't show yet.** The lock count comes from WiseGit, and WiseGit 1.0.7 drops all locks before storing them ([UnityWiseGit#4](https://github.com/NibbleByte/UnityWiseGit/issues/4)). It appears once that's fixed.
 - **Tested on Windows only.** macOS and Linux should work, but haven't been tried.
 
 ## Roadmap
