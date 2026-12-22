@@ -100,7 +100,7 @@ namespace GitToolbar
             var color = status != null ? StateColor(status.State) : k_Gray;
             s_LastTooltip = BuildTooltip(status, unsaved, locks);
 
-            return new MainToolbarButton(new MainToolbarContent(text, GetIcon(color), s_LastTooltip), () => RunAction(GitContextMenusManager.ShowLogAll))
+            return new MainToolbarButton(new MainToolbarContent(text, GetIcon(color), s_LastTooltip), () => RunAction(GetLeftClick(s_Status).Action))
             {
                 // Hide entirely when git is unavailable or the project is not a repository.
                 displayed = status != null || !s_HasQueried,
@@ -323,7 +323,7 @@ namespace GitToolbar
             {
                 sb.AppendLine("Hold <b>Left Alt</b> while hovering to show the color key");
             }
-            sb.Append("Click to show log · Right-click for git actions");
+            sb.Append($"Click to {GetLeftClick(status).Description} · Right-click for git actions");
 
             return sb.ToString();
         }
@@ -532,6 +532,46 @@ namespace GitToolbar
             menu.AppendSeparator();
 
             menu.AppendAction("Refresh Status", _ => RequestRefresh());
+        }
+
+        /// <summary>
+        /// The action a left-click runs right now, from the personal Left Click setting.
+        /// Falls back to Show Log when the chosen action can't run in the current state.
+        /// </summary>
+        static (Action Action, string Description) GetLeftClick(GitRepoStatus status)
+        {
+            var showLog = ((Action)GitContextMenusManager.ShowLogAll, "show log");
+
+            switch (GitToolbarUserSettings.instance.LeftClick)
+            {
+                case LeftClickAction.Smart:
+                    return GetSmartClick(status) ?? showLog;
+                case LeftClickAction.Commit:
+                    return status != null && status.HasChanges ? (Commit, "commit") : showLog;
+                case LeftClickAction.Fetch:
+                    return (GitContextMenusManager.FetchAll, "fetch");
+                case LeftClickAction.Pull:
+                    return (GitContextMenusManager.PullAll, "pull");
+                case LeftClickAction.Push:
+                    return (GitContextMenusManager.PushAll, "push");
+                default:
+                    return showLog;
+            }
+        }
+
+        /// <summary>
+        /// The action the current state needs most, in the order a user would deal with it, or null when there's nothing to do.
+        /// Pull comes before Push, so a diverged branch pulls first.
+        /// </summary>
+        static (Action Action, string Description)? GetSmartClick(GitRepoStatus status)
+        {
+            if (status == null) return null;
+            if (status.Conflicts > 0 || status.Action != null) return (() => GitContextMenusManager.ResolveAll(), "resolve conflicts");
+            if (status.HasChanges) return (Commit, "commit");
+            if (!status.IsDetached && status.Upstream == null) return (GitContextMenusManager.PushAll, "publish");
+            if (status.Behind > 0) return (GitContextMenusManager.PullAll, "pull");
+            if (status.Ahead > 0) return (GitContextMenusManager.PushAll, "push");
+            return null;
         }
 
         static void AppendStashMenu(DropdownMenu menu, GitRepoStatus status)

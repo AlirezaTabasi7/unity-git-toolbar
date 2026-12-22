@@ -42,8 +42,9 @@ namespace GitToolbar
         class Provider : SettingsProvider
         {
             SerializedObject m_SerializedSettings;
+            SerializedObject m_SerializedUserSettings;
 
-            Provider() : base(SettingsPath, SettingsScope.Project, new[] { "git", "branch", "build", "stamp", "protected" }) { }
+            Provider() : base(SettingsPath, SettingsScope.Project, new[] { "git", "branch", "build", "stamp", "protected", "click" }) { }
 
             [SettingsProvider]
             static SettingsProvider Create() => new Provider();
@@ -73,6 +74,27 @@ namespace GitToolbar
                 {
                     m_SerializedSettings.ApplyModifiedProperties();
                     settings.Save();
+                    GitBranchStatus.RepaintToolbar();
+                }
+
+                var userSettings = GitToolbarUserSettings.instance;
+                userSettings.hideFlags &= ~HideFlags.NotEditable;
+
+                m_SerializedUserSettings ??= new SerializedObject(userSettings);
+                m_SerializedUserSettings.Update();
+
+                EditorGUI.BeginChangeCheck();
+                using (new EditorGUIUtility.IconSizeScope(Vector2.zero))
+                {
+                    EditorGUILayout.Space();
+                    EditorGUILayout.LabelField("Personal (not shared)", EditorStyles.boldLabel);
+                    EditorGUILayout.PropertyField(m_SerializedUserSettings.FindProperty(nameof(GitToolbarUserSettings.LeftClick)));
+                }
+
+                if (EditorGUI.EndChangeCheck())
+                {
+                    m_SerializedUserSettings.ApplyModifiedProperties();
+                    userSettings.Save();
                     GitBranchStatus.RepaintToolbar();
                 }
             }

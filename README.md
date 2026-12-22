@@ -14,7 +14,7 @@ Shows your git status in Unity's main toolbar, with common git actions on right-
 
 1. Install WiseGit, for example in **Window → Package Manager → + → Install package from git URL…** with `https://github.com/NibbleByte/UnityWiseGit.git#upm`. Its README lists the other ways.
 2. Install Git Toolbar, in any one of these ways:
-   - **Git URL:** the same Package Manager menu, with `https://github.com/AlirezaTabasi7/unity-git-toolbar.git`. Add a release tag such as `#v1.1.0` to the URL to pin that version.
+   - **Git URL:** the same Package Manager menu, with `https://github.com/AlirezaTabasi7/unity-git-toolbar.git`. Add a release tag such as `#v1.2.0` to the URL to pin that version.
    - **Unity package:** download `GitToolbar-<version>.unitypackage` from [Releases](https://github.com/AlirezaTabasi7/unity-git-toolbar/releases) and open it. It installs into `Assets/Git Toolbar/`.
    - **Copy:** copy this repository into any folder under `Assets/`.
 
@@ -22,7 +22,7 @@ If the status doesn't show up, right-click the toolbar and enable **Version Cont
 
 ## Usage
 
-- **Click** to open the log.
+- **Click** to open the log, or whatever you chose in the Left Click setting. The tooltip names the action.
 - **Right-click** to commit, pull, push, fetch, merge, stash and more.
 - **Hover** for details. Hold <kbd>Left Alt</kbd> while hovering to also see what each color and symbol means.
 
@@ -57,13 +57,14 @@ The icon shows the most urgent state:
 
 ## Settings
 
-**Project Settings → Git Toolbar**, saved in `ProjectSettings/` so the team shares them.
+**Project Settings → Git Toolbar**. Team settings are saved in `ProjectSettings/` and shared through git. Left Click is personal and saved in `UserSettings/`.
 
 | Setting | Default | |
 |---|---|---|
 | Protected Branches | `main`, `master`, `release/*` | Shows `⚠` and asks for confirmation before committing from the menu. To enforce it, use your git host's branch protection and a `pre-commit` hook. |
 | Stamp Builds | On | Records the branch and commit in player builds, readable at runtime. See [Build Stamping](BuildStamping.md). |
 | Warn On Dirty Build | On | Asks before building with uncommitted changes. |
+| Left Click | Show Log | Personal. Show Log, Smart, Commit, Fetch, Pull or Push. **Smart** does what the state needs, in this order: Resolve Conflicts, Commit, Publish (no upstream), Pull, Push, otherwise Show Log. A choice that can't run right now, like Commit with nothing to commit, shows the log instead. |
 
 ## Disclaimer
 
@@ -89,11 +90,9 @@ Support for the [git-flow](https://nvie.com/posts/a-successful-git-branching-mod
 
 ### Other planned features
 
-- [ ] **Configurable left-click:** choose in the settings what a left-click does: Show Log (the default), Commit, Pull, Push, Fetch or any other menu action.
 - [ ] **GitHub Desktop integration:** use [GitHub Desktop](https://github.com/desktop/desktop) for log, commit, pull and push, as an alternative to WiseGit's configured client.
 - [ ] **Color palettes:** pick a palette in the settings, edit its colors and save it as a custom palette. Each palette is its own asset, so it can be shared between projects and teams.
 - [ ] **Customizable symbols:** override the status symbols (`⇣ ⇡ * ~ + ! ? ◌ 🔒` and the others) in the settings.
-- [ ] **Context-aware left-click:** an optional mode where the left-click does what fits the current state, like GitHub Desktop's main button: Commit when there are changes, Pull when behind, Push when ahead, Publish when the branch has no upstream. The tooltip names the action.
 
 ## Contributing
 
